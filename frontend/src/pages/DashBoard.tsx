@@ -13,6 +13,7 @@ type ChartData = {
 
 export default function DashBoard() {
   const applications = useLoaderData<Application[]>();
+
   const chartData = useMemo(() => {
     const counts = applications.reduce<Record<string, number>>((acc, curr) => {
       acc[curr.status] = (acc[curr.status] ?? 0) + 1;
@@ -22,7 +23,8 @@ export default function DashBoard() {
     return Object.entries(counts).map(([status, count]) => ({
       name: statusConfig[status as Application["status"]].label,
       value: count,
-      color: `${statusConfig[status as Application["status"]].colorPalette}.solid`,
+      color: statusConfig[status as Application["status"]].chartColor,
+      labelColor: `${statusConfig[status as Application["status"]].chartColor}.contrast`,
     })) satisfies ChartData[];
   }, [applications]);
 
@@ -36,7 +38,7 @@ export default function DashBoard() {
         <PieChart responsive>
           <Legend content={<Chart.Legend />} />
           <Tooltip
-            cursor={false}
+            cursor={true}
             animationDuration={100}
             content={<Chart.Tooltip hideLabel />}
           />
@@ -49,7 +51,24 @@ export default function DashBoard() {
               <Sector {...props} fill={chart.color(props.payload!.color)} />
             )}
           >
-            <LabelList position="inside" fill="white" stroke="none" />
+            <LabelList
+              position="inside"
+              content={({ x, y, value }) => (
+                <text
+                  x={x}
+                  y={y}
+                  // fill={chart.color(chartData[index as number].labelColor)}
+                  fill="white"
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={12}
+                  fontWeight={600}
+                >
+                  {value}
+                </text>
+              )}
+              stroke="none"
+            />
           </Pie>
         </PieChart>
       </Chart.Root>
